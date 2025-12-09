@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agendamento para Orientação Online</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f8ff;
+            color: #333;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1a5fb4 0%, #2d87e0 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .instructions {
+            background-color: #f0f7ff;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #2d87e0;
+        }
+        
+        .instructions h3 {
+            color: #1a5fb4;
+            margin-bottom: 10px;
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            background-color: #f8faff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .control-group {
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a5fb4;
+        }
+        
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #d0d7e7;
+            border-radius: 6px;
+            font-size: 1rem;
+            background-color: white;
+            color: #333;
+            transition: border-color 0.3s;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #2d87e0;
+            box-shadow: 0 0 0 2px rgba(45, 135, 224, 0.2);
+        }
+        
+        .schedule-container {
+            overflow-x: auto;
+        }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .schedule-table th {
+            background-color: #1a5fb4;
+            color: white;
+            text-align: center;
+            padding: 15px 10px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        
+        .schedule-table td {
+            padding: 15px 10px;
+            text-align: center;
+            border: 1px solid #e1e8f5;
+        }
+        
+        .time-column {
+            background-color: #f0f7ff;
+            font-weight: 600;
+            color: #1a5fb4;
+            width: 100px;
+        }
+        
+        .student-cell {
+            transition: all 0.2s;
+            cursor: pointer;
+            height: 60px;
+            vertical-align: middle;
+        }
+        
+        .student-cell:hover {
+            background-color: #f8faff;
+        }
+        
+        .student-cell.available {
+            background-color: #e8f5e8;
+        }
+        
+        .student-cell.booked {
+            background-color: #ffe8e8;
+            position: relative;
+        }
+        
+        .student-cell.booked::after {
+            content: "Reservado";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #d32f2f;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .student-cell.selected {
+            background-color: #cce7ff;
+            border: 2px solid #2d87e0;
+        }
+        
+        .student-name {
+            font-weight: 600;
+            color: #1a5fb4;
+        }
+        
+        .summary {
+            background-color: #f8faff;
+            padding: 20px;
+            border-radius: 8px;
+            border-top: 3px solid #2d87e0;
+        }
+        
+        .summary h3 {
+            color: #1a5fb4;
+            margin-bottom: 15px;
+        }
+        
+        .booking-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .info-item {
+            flex: 1;
+            min-width: 200px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1a5fb4;
+        }
+        
+        .book-button {
+            background: linear-gradient(135deg, #1a5fb4 0%, #2d87e0 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        .book-button:hover {
+            background: linear-gradient(135deg, #154b8c 0%, #1a5fb4 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(26, 95, 180, 0.2);
+        }
+        
+        .book-button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+            border-top: 1px solid #e1e8f5;
+            background-color: #f8faff;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px 15px;
+            }
+            
+            header {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Agendamento para Orientação Online</h1>
+            <p class="subtitle">Período: 10 a 20 de Dezembro | Horário: 10:00 às 20:00</p>
+        </header>
+        
+        <div class="content">
+            <div class="instructions">
+                <h3>Instruções para Agendamento</h3>
+                <ul>
+                    <li>Selecione o aluno, data e horário desejados usando os menus abaixo</li>
+                    <li>Na tabela, os horários disponíveis estão em verde e os reservados em vermelho</li>
+                    <li>Clique em um horário na tabela para selecioná-lo diretamente</li>
+                    <li>Após selecionar as opções, clique em "Confirmar Agendamento"</li>
+                </ul>
+            </div>
+            
+            <div class="controls">
+                <div class="control-group">
+                    <label for="studentSelect">Aluno:</label>
+                    <select id="studentSelect">
+                        <option value="">Selecione um aluno</option>
+                        <option value="Alyce">Alyce</option>
+                        <option value="Beatriz">Beatriz</option>
+                        <option value="Benjamin">Benjamin</option>
+                        <option value="Everton">Everton</option>
+                        <option value="João Pedro">João Pedro</option>
+                        <option value="Levone">Levone</option>
+                        <option value="Maylla">Maylla</option>
+                        <option value="Nayara">Nayara</option>
+                        <option value="Samara">Samara</option>
+                        <option value="Thais">Thais</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="dateSelect">Data:</label>
+                    <select id="dateSelect">
+                        <option value="">Selecione uma data</option>
+                        <!-- As opções de data serão geradas via JavaScript -->
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="timeSelect">Horário:</label>
+                    <select id="timeSelect">
+                        <option value="">Selecione um horário</option>
+                        <!-- As opções de horário serão geradas via JavaScript -->
+                    </select>
+                </div>
+            </div>
+            
+            <div class="schedule-container">
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Horário</th>
+                            <!-- Os dias serão gerados via JavaScript -->
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody">
+                        <!-- O conteúdo da tabela será gerado via JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="summary">
+                <h3>Resumo do Agendamento</h3>
+                <div class="booking-info">
+                    <div class="info-item">
+                        <div class="info-label">Aluno selecionado:</div>
+                        <div class="info-value" id="selectedStudent">Nenhum</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Data selecionada:</div>
+                        <div class="info-value" id="selectedDate">Nenhuma</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Horário selecionado:</div>
+                        <div class="info-value" id="selectedTime">Nenhum</div>
+                    </div>
+                </div>
+                <button class="book-button" id="bookButton" disabled>Confirmar Agendamento</button>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Planilha de Agendamento para Orientação Online | Dezembro de 2023</p>
+        </div>
+    </div>
+
+    <script>
+        // Lista de alunos
+        const students = [
+            "Alyce", "Beatriz", "Benjamin", "Everton", 
+            "João Pedro", "Levone", "Maylla", "Nayara", 
+            "Samara", "Thais"
+        ];
+        
+        // Definir datas de 10 a 20 de dezembro
+        const startDate = new Date(2023, 11, 10); // Dezembro é mês 11 (0-indexed)
+        const endDate = new Date(2023, 11, 20);
+        
+        // Definir horários das 10:00 às 20:00
+        const startHour = 10;
+        const endHour = 20;
+        
+        // Estado da aplicação
+        let bookings = {}; // Armazenará os agendamentos
+        let selectedStudent = "";
+        let selectedDate = "";
+        let selectedTime = "";
+        
+        // Elementos DOM
+        const studentSelect = document.getElementById('studentSelect');
+        const dateSelect = document.getElementById('dateSelect');
+        const timeSelect = document.getElementById('timeSelect');
+        const scheduleBody = document.getElementById('scheduleBody');
+        const selectedStudentElem = document.getElementById('selectedStudent');
+        const selectedDateElem = document.getElementById('selectedDate');
+        const selectedTimeElem = document.getElementById('selectedTime');
+        const bookButton = document.getElementById('bookButton');
+        
+        // Inicializar a planilha
+        function init() {
+            populateDateSelect();
+            populateTimeSelect();
+            initializeBookings();
+            renderSchedule();
+            
+            // Adicionar event listeners
+            studentSelect.addEventListener('change', handleStudentSelect);
+            dateSelect.addEventListener('change', handleDateSelect);
+            timeSelect.addEventListener('change', handleTimeSelect);
+            bookButton.addEventListener('click', handleBooking);
+            
+            // Selecionar um aluno aleatório como exemplo
+            const randomStudent = students[Math.floor(Math.random() * students.length)];
+            studentSelect.value = randomStudent;
+            handleStudentSelect({target: studentSelect});
+        }
+        
+        // Preencher o select de datas
+        function populateDateSelect() {
+            dateSelect.innerHTML = '<option value="">Selecione uma data</option>';
+            
+            let currentDate = new Date(startDate);
+            while (currentDate <= endDate) {
+                const dateString = formatDate(currentDate);
+                const option = document.createElement('option');
+                option.value = dateString;
+                option.textContent = formatDateDisplay(currentDate);
+                dateSelect.appendChild(option);
+                
+                // Avançar para o próximo dia
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+        }
+        
+        // Preencher o select de horários
+        function populateTimeSelect() {
+            timeSelect.innerHTML = '<option value="">Selecione um horário</option>';
+            
+            for (let hour = startHour; hour <= endHour; hour++) {
+                const timeString = `${hour.toString().padStart(2, '0')}:00`;
+                const option = document.createElement('option');
+                option.value = timeString;
+                option.textContent = timeString;
+                timeSelect.appendChild(option);
+            }
+        }
+        
+        // Inicializar alguns agendamentos como exemplo
+        function initializeBookings() {
+            // Criar alguns agendamentos aleatórios para exemplo
+            const sampleDates = [];
+            let currentDate = new Date(startDate);
+            while (currentDate <= endDate) {
+                sampleDates.push(formatDate(currentDate));
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            // Alguns alunos terão agendamentos fixos como exemplo
+            bookings[formatDate(new Date(2023, 11, 12))] = {
+                "10:00": "Beatriz",
+                "14:00": "João Pedro",
+                "18:00": "Thais"
+            };
+            
+            bookings[formatDate(new Date(2023, 11, 15))] = {
+                "11:00": "Benjamin",
+                "15:00": "Maylla",
+                "19:00": "Everton"
+            };
+            
+            bookings[formatDate(new Date(2023, 11, 18))] = {
+                "13:00": "Nayara",
+                "16:00": "Levone",
+                "20:00": "Samara"
+            };
+        }
+        
+        // Renderizar a tabela de horários
+        function renderSchedule() {
+            // Limpar tabela
+            scheduleBody.innerHTML = '';
+            
+            // Criar cabeçalho com as datas
+            const headerRow = document.querySelector('.schedule-table thead tr');
+            // Limpar cabeçalho existente (exceto a primeira coluna)
+            while (headerRow.children.length > 1) {
+                headerRow.removeChild(headerRow.lastChild);
+            }
+            
+            // Adicionar colunas para cada data
+            let currentDate = new Date(startDate);
+            while (currentDate <= endDate) {
+                const th = document.createElement('th');
+                th.textContent = formatDateDisplay(currentDate);
+                th.dataset.date = formatDate(currentDate);
+                headerRow.appendChild(th);
+                
+                // Avançar para o próximo dia
+                currentDate.setDate(currentDate.getDate() + 1);
+            }
+            
+            // Criar linhas para cada horário
+            for (let hour = startHour; hour <= endHour; hour++) {
+                const timeString = `${hour.toString().padStart(2, '0')}:00`;
+                const row = document.createElement('tr');
+                
+                // Coluna de horário
+                const timeCell = document.createElement('td');
+                timeCell.className = 'time-column';
+                timeCell.textContent = timeString;
+                row.appendChild(timeCell);
+                
+                // Colunas para cada data
+                currentDate = new Date(startDate);
+                while (currentDate <= endDate) {
+                    const dateString = formatDate(currentDate);
+                    const cell = document.createElement('td');
+                    cell.className = 'student-cell';
+                    cell.dataset.date = dateString;
+                    cell.dataset.time = timeString;
+                    
+                    // Verificar se este horário está reservado
+                    if (bookings[dateString] && bookings[dateString][timeString]) {
+                        cell.classList.add('booked');
+                        cell.title = `Reservado para ${bookings[dateString][timeString]}`;
+                    } else {
+                        cell.classList.add('available');
+                        cell.title = 'Horário disponível';
+                        
+                        // Adicionar event listener para seleção direta na tabela
+                        cell.addEventListener('click', () => {
+                            handleCellClick(dateString, timeString);
+                        });
+                    }
+                    
+                    // Marcar como selecionado se for o horário atual
+                    if (dateString === selectedDate && timeString === selectedTime) {
+                        cell.classList.add('selected');
+                    }
+                    
+                    row.appendChild(cell);
+                    
+                    // Avançar para o próximo dia
+                    currentDate.setDate(currentDate.getDate() + 1);
+                }
+                
+                scheduleBody.appendChild(row);
+            }
+        }
+        
+        // Manipular seleção de aluno
+        function handleStudentSelect(event) {
+            selectedStudent = event.target.value;
+            selectedStudentElem.textContent = selectedStudent || "Nenhum";
+            updateBookButton();
+        }
+        
+        // Manipular seleção de data
+        function handleDateSelect(event) {
+            selectedDate = event.target.value;
+            selectedDateElem.textContent = selectedDate ? formatDateDisplay(new Date(selectedDate)) : "Nenhuma";
+            updateBookButton();
+        }
+        
+        // Manipular seleção de horário
+        function handleTimeSelect(event) {
+            selectedTime = event.target.value;
+            selectedTimeElem.textContent = selectedTime || "Nenhum";
+            updateBookButton();
+            
+            // Atualizar a tabela para mostrar a seleção
+            renderSchedule();
+        }
+        
+        // Manipular clique em uma célula da tabela
+        function handleCellClick(date, time) {
+            // Verificar se o horário já está reservado
+            if (bookings[date] && bookings[date][time]) {
+                alert(`Este horário já está reservado para ${bookings[date][time]}`);
+                return;
+            }
+            
+            // Atualizar seleções
+            selectedDate = date;
+            selectedTime = time;
+            
+            // Atualizar os selects
+            dateSelect.value = date;
+            timeSelect.value = time;
+            
+            // Atualizar os displays
+            selectedDateElem.textContent = formatDateDisplay(new Date(date));
+            selectedTimeElem.textContent = time;
+            
+            // Atualizar tabela
+            renderSchedule();
+            
+            // Focar no select de aluno se ainda não tiver selecionado
+            if (!selectedStudent) {
+                studentSelect.focus();
+            }
+            
+            updateBookButton();
+        }
+        
+        // Manipular agendamento
+        function handleBooking() {
+            if (!selectedStudent || !selectedDate || !selectedTime) {
+                alert("Por favor, selecione aluno, data e horário antes de confirmar.");
+                return;
+            }
+            
+            // Verificar se o horário já está reservado
+            if (bookings[selectedDate] && bookings[selectedDate][selectedTime]) {
+                alert(`Este horário já está reservado para ${bookings[selectedDate][selectedTime]}. Por favor, escolha outro horário.`);
+                return;
+            }
+            
+            // Fazer a reserva
+            if (!bookings[selectedDate]) {
+                bookings[selectedDate] = {};
+            }
+            
+            bookings[selectedDate][selectedTime] = selectedStudent;
+            
+            // Atualizar a tabela
+            renderSchedule();
+            
+            // Mostrar confirmação
+            alert(`Agendamento confirmado!\n\nAluno: ${selectedStudent}\nData: ${formatDateDisplay(new Date(selectedDate))}\nHorário: ${selectedTime}`);
+            
+            // Limpar seleção
+            resetSelection();
+        }
+        
+        // Atualizar estado do botão de agendamento
+        function updateBookButton() {
+            const isComplete = selectedStudent && selectedDate && selectedTime;
+            bookButton.disabled = !isComplete;
+            
+            // Verificar se o horário já está reservado
+            if (isComplete && bookings[selectedDate] && bookings[selectedDate][selectedTime]) {
+                bookButton.disabled = true;
+                bookButton.title = "Este horário já está reservado";
+            } else {
+                bookButton.title = "";
+            }
+        }
+        
+        // Resetar seleção
+        function resetSelection() {
+            selectedStudent = "";
+            selectedDate = "";
+            selectedTime = "";
+            
+            studentSelect.value = "";
+            dateSelect.value = "";
+            timeSelect.value = "";
+            
+            selectedStudentElem.textContent = "Nenhum";
+            selectedDateElem.textContent = "Nenhuma";
+            selectedTimeElem.textContent = "Nenhum";
+            
+            updateBookButton();
+            renderSchedule();
+        }
+        
+        // Funções auxiliares para formatação
+        function formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+        
+        function formatDateDisplay(date) {
+            const options = { weekday: 'short', day: '2-digit', month: 'short' };
+            return date.toLocaleDateString('pt-BR', options);
+        }
+        
+        // Inicializar a aplicação quando a página carregar
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
